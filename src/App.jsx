@@ -5,10 +5,17 @@ import TodoList from "./TodoList";
 
 function App() {
   const [todos, setTodos] = useState([]);
+  const [theme, setTheme] = useState(
+    localStorage.getItem("theme") || "light"
+  );
 
   useEffect(() => {
     api.get("/todos").then(res => setTodos(res.data));
   }, []);
+
+  useEffect(() => {
+    localStorage.setItem("theme", theme);
+  }, [theme]);
 
   const addTodo = (todo) => {
     setTodos(prev => [...prev, todo]);
@@ -24,61 +31,68 @@ function App() {
     setTodos(prev => prev.filter(t => t.id !== id));
   };
 
+  const toggleTheme = () => {
+    setTheme(prev => (prev === "light" ? "dark" : "light"));
+  };
+
   return (
-    <div className="container mt-5">
-      <div className="card shadow">
-        <div className="card-header bg-dark text-white text-center">
-          <h2>📝 Todo Application</h2>
+    <div className={`min-vh-100 d-flex justify-content-center align-items-center 
+      ${theme === "dark" ? "bg-dark text-light" : "bg-light text-dark"}`}
+    >
+      <div className={`card shadow w-75 
+        ${theme === "dark" ? "bg-secondary text-light" : ""}`}
+      >
+        <div className="card-header d-flex justify-content-between align-items-center">
+          <h3 className="mb-0">📝 Todo App</h3>
+          <button
+            className={`btn btn-sm ${theme === "dark" ? "btn-light" : "btn-dark"}`}
+            onClick={toggleTheme}
+          >
+            {theme === "dark" ? "☀ Light Mode" : "🌙 Dark Mode"}
+          </button>
         </div>
 
         <div className="card-body">
-          <ul className="nav nav-tabs" role="tablist">
+          <ul className="nav nav-tabs mb-3">
             <li className="nav-item">
               <button className="nav-link active" data-bs-toggle="tab" data-bs-target="#add">
-                ➕ Add Todo
+                Add
               </button>
             </li>
             <li className="nav-item">
               <button className="nav-link" data-bs-toggle="tab" data-bs-target="#update">
-                ✅ Update Status
+                Update
               </button>
             </li>
             <li className="nav-item">
               <button className="nav-link" data-bs-toggle="tab" data-bs-target="#delete">
-                ❌ Delete Todo
+                Delete
               </button>
             </li>
           </ul>
 
-          <div className="tab-content mt-4">
+          <div className="tab-content">
 
-            {/* ADD TAB */}
             <div className="tab-pane fade show active" id="add">
-              <div className="p-3 bg-light rounded">
-                <TodoForm onAdd={addTodo} />
-              </div>
+              <TodoForm onAdd={addTodo} theme={theme} />
             </div>
 
-            {/* UPDATE TAB */}
             <div className="tab-pane fade" id="update">
-              <div className="p-3 bg-success bg-opacity-10 rounded">
-                <TodoList
-                  todos={todos}
-                  mode="update"
-                  onUpdate={updateTodo}
-                />
-              </div>
+              <TodoList
+                todos={todos}
+                mode="update"
+                onUpdate={updateTodo}
+                theme={theme}
+              />
             </div>
 
-            {/* DELETE TAB */}
             <div className="tab-pane fade" id="delete">
-              <div className="p-3 bg-danger bg-opacity-10 rounded">
-                <TodoList
-                  todos={todos}
-                  mode="delete"
-                  onDelete={deleteTodo}
-                />
-              </div>
+              <TodoList
+                todos={todos}
+                mode="delete"
+                onDelete={deleteTodo}
+                theme={theme}
+              />
             </div>
 
           </div>

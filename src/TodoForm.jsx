@@ -1,7 +1,7 @@
 import { useState } from "react";
 import api from "./api/axios";
 
-function TodoForm({ onAdd }) {
+function TodoForm({ onAdd, theme }) {
   const [title, setTitle] = useState("");
 
   const submitHandler = async () => {
@@ -19,8 +19,7 @@ function TodoForm({ onAdd }) {
   return (
     <div className="input-group">
       <input
-        type="text"
-        className="form-control"
+        className={`form-control ${theme === "dark" ? "bg-dark text-light border-secondary" : ""}`}
         placeholder="Enter todo"
         value={title}
         onChange={e => setTitle(e.target.value)}

@@ -1,6 +1,6 @@
 import api from "./api/axios";
 
-function TodoList({ todos, mode, onUpdate, onDelete }) {
+function TodoList({ todos, mode, onUpdate, onDelete, theme }) {
 
   const toggleComplete = (todo) => {
     api.put(`/todos/${todo.id}`, {
@@ -18,28 +18,26 @@ function TodoList({ todos, mode, onUpdate, onDelete }) {
       {todos.map(todo => (
         <li
           key={todo.id}
-          className="list-group-item d-flex justify-content-between align-items-center"
+          className={`list-group-item d-flex justify-content-between align-items-center
+            ${theme === "dark" ? "bg-dark text-light border-secondary" : ""}
+            `}
         >
-          <span
-            style={{
+          <span  style={{
               textDecoration: todo.completed ? "line-through" : "none"
-            }}
-          >
-            {todo.title}
-          </span>
+            }}>{todo.title}</span>
 
           {mode === "update" && (
             <button
-              className="btn btn-sm btn-warning"
+              className="btn btn-outline-success btn-sm"
               onClick={() => toggleComplete(todo)}
             >
-              {todo.completed ? "Mark Incomplete" : "Mark Complete"}
+              {todo.completed ? "complete" : "incomplete"}
             </button>
           )}
 
           {mode === "delete" && (
             <button
-              className="btn btn-sm btn-danger"
+              className="btn btn-outline-danger btn-sm"
               onClick={() => deleteTodo(todo.id)}
             >
               Delete
